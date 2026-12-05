@@ -8,6 +8,7 @@ use App\Models\DayHighlight;
 use App\Models\FacebookPost;
 use App\Models\PlanningApplication;
 use App\Models\Tweet;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
@@ -22,9 +23,10 @@ class Index extends Component
      * Highlights from a week ago, a month ago, and this day in earlier years,
      * newest first. Dates are UK dates, the same as Your Day writes them.
      *
-     * `when` says which of those it is, for the view's label.
+     * One item per day, with that day's highlights in the order they were
+     * added. `when` says which of those days it is, for the view's label.
      *
-     * @return list<array{when: 'week'|'month'|'years', years_ago: int, highlight: DayHighlight}>
+     * @return list<array{when: 'week'|'month'|'years', years_ago: int, date: CarbonInterface, highlights: list<DayHighlight>}>
      */
     #[Computed]
     public function highlightMemories(): array
@@ -42,21 +44,23 @@ class Index extends Component
                     ->whereDay('date', $today->day)
                     ->whereDate('date', '<', $today->toDateString())))
             ->orderByDesc('date')
+            ->orderBy('id')
             ->get();
 
         $memories = [];
 
-        foreach ($highlights as $highlight) {
-            $date = $highlight->date->toDateString();
+        foreach ($highlights->groupBy(fn (DayHighlight $highlight) => $highlight->date->toDateString()) as $date => $dayHighlights) {
+            $day = $dayHighlights->firstOrFail()->date;
 
             $memories[] = [
-                'when' => match ($date) {
+                'when' => match ((string) $date) {
                     $weekAgo => 'week',
                     $monthAgo => 'month',
                     default => 'years',
                 },
-                'years_ago' => $today->year - $highlight->date->year,
-                'highlight' => $highlight,
+                'years_ago' => $today->year - $day->year,
+                'date' => $day,
+                'highlights' => array_values($dayHighlights->all()),
             ];
         }
 

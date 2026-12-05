@@ -28,6 +28,18 @@
                         {{ __('Highlights') }}
                     </flux:sidebar.item>
 
+                    <flux:sidebar.item icon="plus-circle" :href="route('highlights.add')" :current="request()->routeIs('highlights.add')" wire:navigate>
+                        {{ __('Add highlight') }}
+                    </flux:sidebar.item>
+
+                    <flux:sidebar.item icon="pencil" :href="route('diary.history')" :current="request()->routeIs('diary.history')" wire:navigate>
+                        {{ __('Diary') }}
+                    </flux:sidebar.item>
+
+                    <flux:sidebar.item icon="pencil-square" :href="route('diary.add')" :current="request()->routeIs('diary.add')" wire:navigate>
+                        {{ __('What did you do?') }}
+                    </flux:sidebar.item>
+
                     <flux:sidebar.item icon="chart-bar" :href="route('review')" :current="request()->routeIs('review')" wire:navigate>
                         {{ __('Year in review') }}
                     </flux:sidebar.item>

@@ -56,3 +56,15 @@ test('each highlight links to its day on the backdate page', function () {
     Livewire::test(History::class)
         ->assertSeeHtml(e(route('day.backdate', ['date' => '2026-10-01', 'step' => 'highlight'])));
 });
+
+test('several highlights on one day are shown together under that day', function () {
+    DayHighlight::create(['date' => '2026-11-14', 'body' => 'Morning swim']);
+    DayHighlight::create(['date' => '2026-11-14', 'body' => 'Dinner with friends']);
+
+    $html = Livewire::test(History::class)
+        ->assertSeeInOrder(['Saturday 14 November 2026', 'Morning swim', 'Dinner with friends'])
+        ->assertSee('2 highlights')
+        ->html();
+
+    expect(substr_count($html, 'Saturday 14 November 2026'))->toBe(1);
+});

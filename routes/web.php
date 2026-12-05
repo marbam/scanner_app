@@ -6,6 +6,8 @@ use App\Livewire\Books\History as BooksHistory;
 use App\Livewire\Dashboard\Index as DashboardIndex;
 use App\Livewire\Day\Backdate as DayBackdate;
 use App\Livewire\Day\Index as DayIndex;
+use App\Livewire\Diary\Add as DiaryAdd;
+use App\Livewire\Diary\History as DiaryHistory;
 use App\Livewire\Facebook\Memories\Index as FacebookMemoriesIndex;
 use App\Livewire\Facebook\Posts\Index as FacebookPostsIndex;
 use App\Livewire\Games\Index as GamesIndex;
@@ -14,6 +16,7 @@ use App\Livewire\Habits\Activities as HabitsActivities;
 use App\Livewire\Habits\Log as HabitsLog;
 use App\Livewire\Habits\Summary as HabitsSummary;
 use App\Livewire\Habits\Tracker as HabitsTracker;
+use App\Livewire\Highlights\Add as HighlightsAdd;
 use App\Livewire\Highlights\History as HighlightsHistory;
 use App\Livewire\Interests\Index as InterestsIndex;
 use App\Livewire\PlanningApplications\Index as PlanningApplicationsIndex;
@@ -38,6 +41,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('books/history', BooksHistory::class)->name('books.history');
 
     Route::livewire('highlights', HighlightsHistory::class)->name('highlights.history');
+
+    Route::livewire('highlights/add', HighlightsAdd::class)->name('highlights.add');
+
+    Route::livewire('diary', DiaryHistory::class)->name('diary.history');
+
+    Route::livewire('diary/add', DiaryAdd::class)->name('diary.add');
 
     Route::livewire('review', ReviewIndex::class)->name('review');
 

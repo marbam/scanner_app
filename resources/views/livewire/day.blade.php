@@ -26,7 +26,8 @@
         'tv' => [__('TV'), 'tv', $tvCount],
         'films' => [__('Films'), 'film', $filmCount],
         'books' => [__('Books'), 'book-open', $this->bookEntries->count()],
-        'highlight' => [__('Highlight'), 'sparkles', trim($highlight) !== '' ? '✓' : null],
+        'diary' => [__('Did'), 'pencil', $this->diaryEntries->count()],
+        'highlight' => [__('Highlights'), 'sparkles', $this->dayHighlights->count()],
         'done' => [__('Done'), 'check-circle', null],
     ]])
 
@@ -43,17 +44,24 @@
         </flux:button>
     @elseif ($step === 'books')
         @include('livewire.books.partials.step')
-    @elseif ($step === 'highlight')
-        <flux:textarea
-            wire:model.blur="highlight"
-            :label="$isToday ? __('What was the highlight of today?') : __('What was the highlight of that day?')"
-            :placeholder="__('One thing worth remembering…')"
-            rows="4"
-            :maxlength="\App\Livewire\Day\Index::HIGHLIGHT_MAX_LENGTH"
-        />
+    @elseif ($step === 'diary')
+        <div>
+            <flux:heading size="lg">{{ $isToday ? __('What did you do today?') : __('What did you do that day?') }}</flux:heading>
+            <flux:text class="text-sm">{{ __('A few notes on work, family and anything else, to look back on later.') }}</flux:text>
+        </div>
 
-        <flux:button variant="filled" icon:trailing="arrow-right" wire:click="saveHighlight(); goTo('done')">
-            {{ trim($highlight) === '' ? __('Skip, all done') : __('Save, all done') }}
+        @include('livewire.diary.partials.editor')
+
+        {{-- The label follows what's typed, so it never says "Skip" with a note in the box. --}}
+        <flux:button variant="filled" icon:trailing="arrow-right" wire:click="addDiaryEntry(); goTo('highlight')">
+            <span x-text="($wire.newDiaryBody ?? '').trim() !== '' ? @js(__('Save, on to highlights')) : @js($this->diaryEntries->isEmpty() ? __('Skip, on to highlights') : __('On to highlights'))">{{ $this->diaryEntries->isEmpty() ? __('Skip, on to highlights') : __('On to highlights') }}</span>
+        </flux:button>
+    @elseif ($step === 'highlight')
+        @include('livewire.highlights.partials.editor')
+
+        {{-- The label follows what's typed, so it never says "Skip" with a highlight in the box. --}}
+        <flux:button variant="filled" icon:trailing="arrow-right" wire:click="addHighlight(); goTo('done')">
+            <span x-text="($wire.newHighlight ?? '').trim() !== '' ? @js(__('Save, all done')) : @js($this->dayHighlights->isEmpty() ? __('Skip, all done') : __('All done'))">{{ $this->dayHighlights->isEmpty() ? __('Skip, all done') : __('All done') }}</span>
         </flux:button>
     @elseif ($step !== 'done')
         @include('livewire.watching.partials.step')
@@ -61,17 +69,35 @@
         <div class="flex flex-col gap-6">
             <div class="flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-3">
-                    <flux:heading>{{ __('Highlight') }}</flux:heading>
-                    <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="goTo('highlight')">{{ trim($highlight) === '' ? __('Add') : __('Edit') }}</flux:button>
+                    <flux:heading>{{ __('Highlights') }}</flux:heading>
+                    <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="goTo('highlight')">{{ $this->dayHighlights->isEmpty() ? __('Add') : __('Edit') }}</flux:button>
                 </div>
 
-                @if (trim($highlight) === '')
+                @forelse ($this->dayHighlights as $highlight)
+                    <div wire:key="summary-highlight-{{ $highlight->id }}" class="whitespace-pre-line break-words rounded-lg border-l-4 border-amber-400 bg-amber-50/50 px-4 py-3 text-zinc-800 dark:border-amber-500 dark:bg-amber-950/20 dark:text-zinc-100">{{ $highlight->body }}</div>
+                @empty
                     <div class="rounded-lg border border-dashed border-zinc-300 p-4 text-center text-zinc-500 dark:border-zinc-700">
-                        {{ __('No highlight written yet.') }}
+                        {{ __('No highlights written yet.') }}
                     </div>
-                @else
-                    <div class="whitespace-pre-line rounded-lg border border-zinc-200 bg-white px-4 py-3 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">{{ $highlight }}</div>
-                @endif
+                @endforelse
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-3">
+                    <flux:heading>{{ __('What you did') }}</flux:heading>
+                    <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="goTo('diary')">{{ $this->diaryEntries->isEmpty() ? __('Add') : __('Edit') }}</flux:button>
+                </div>
+
+                @forelse ($this->diaryEntries as $entry)
+                    <div wire:key="summary-diary-{{ $entry->id }}" class="flex items-start gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900">
+                        <flux:badge size="sm" :color="$entry->areaColour()" class="shrink-0">{{ $entry->areaLabel() }}</flux:badge>
+                        <div class="flex-1 whitespace-pre-line break-words text-zinc-800 dark:text-zinc-100">{{ $entry->body }}</div>
+                    </div>
+                @empty
+                    <div class="rounded-lg border border-dashed border-zinc-300 p-4 text-center text-zinc-500 dark:border-zinc-700">
+                        {{ __('Nothing noted yet.') }}
+                    </div>
+                @endforelse
             </div>
 
             <div class="flex flex-col gap-2">
@@ -131,6 +157,8 @@
                 <flux:button :href="route('habits.tracker')" wire:navigate icon="squares-2x2">{{ __('Habit tracker') }}</flux:button>
                 <flux:button :href="route('watching.history')" wire:navigate icon="film">{{ __('Watch history') }}</flux:button>
                 <flux:button :href="route('books.history')" wire:navigate icon="book-open">{{ __('Reading history') }}</flux:button>
+                <flux:button :href="route('diary.history')" wire:navigate icon="pencil">{{ __('Diary') }}</flux:button>
+                <flux:button :href="route('highlights.history')" wire:navigate icon="sparkles">{{ __('Highlights') }}</flux:button>
                 @if ($backdating)
                     <flux:button wire:click="previousDay" variant="ghost" icon="chevron-left">{{ __('Day before') }}</flux:button>
                 @else

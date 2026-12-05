@@ -12,7 +12,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 /**
- * Every highlight of the day written on Your Day, newest first, searchable
+ * Every highlight, grouped by day, newest day first, searchable
  * and filterable by year.
  *
  * @property-read LengthAwarePaginator<int, DayHighlight> $highlights
@@ -62,7 +62,7 @@ class History extends Component
     #[Computed]
     public function highlights(): LengthAwarePaginator
     {
-        return $this->filtered()->orderByDesc('date')->paginate(20);
+        return $this->filtered()->orderByDesc('date')->orderBy('id')->paginate(20);
     }
 
     /** How many highlights match the current filters. */

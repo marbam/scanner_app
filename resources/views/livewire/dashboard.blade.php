@@ -4,9 +4,17 @@
         <flux:subheading>{{ __('What happened on this day, and what\'s new in the last 24 hours.') }}</flux:subheading>
     </div>
 
-    <flux:button :href="route('day')" wire:navigate icon="sun" variant="primary" class="self-start">
-        {{ __('Log your day') }}
-    </flux:button>
+    <div class="flex flex-wrap gap-2">
+        <flux:button :href="route('day')" wire:navigate icon="sun" variant="primary">
+            {{ __('Log your day') }}
+        </flux:button>
+        <flux:button :href="route('highlights.add')" wire:navigate icon="sparkles">
+            {{ __('Add highlight') }}
+        </flux:button>
+        <flux:button :href="route('diary.add')" wire:navigate icon="pencil-square">
+            {{ __('What did you do?') }}
+        </flux:button>
+    </div>
 
     <div class="flex flex-col gap-4 rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
         <div class="flex items-center justify-between gap-4">
@@ -17,7 +25,7 @@
         </div>
 
         <div class="flex flex-col gap-3">
-            @forelse ($this->highlightMemories as ['when' => $when, 'years_ago' => $yearsAgo, 'highlight' => $highlight])
+            @forelse ($this->highlightMemories as ['when' => $when, 'years_ago' => $yearsAgo, 'date' => $day, 'highlights' => $highlights])
                 @php
                     $label = match ($when) {
                         'week' => __('A week ago'),
@@ -26,12 +34,14 @@
                     };
                 @endphp
 
-                <div wire:key="dashboard-highlight-{{ $highlight->id }}" class="flex flex-col gap-1 rounded-lg border-l-4 border-amber-400 bg-amber-50/50 p-3 shadow-sm dark:border-amber-500 dark:bg-amber-950/20">
+                <div wire:key="dashboard-highlights-{{ $day->toDateString() }}" class="flex flex-col gap-1 rounded-lg border-l-4 border-amber-400 bg-amber-50/50 p-3 shadow-sm dark:border-amber-500 dark:bg-amber-950/20">
                     <div class="flex flex-wrap items-center gap-2">
-                        <flux:heading size="sm">{{ $highlight->date->format('l j F Y') }}</flux:heading>
+                        <flux:heading size="sm">{{ $day->format('l j F Y') }}</flux:heading>
                         <flux:badge size="sm" color="amber">{{ $label }}</flux:badge>
                     </div>
-                    <flux:text class="whitespace-pre-line break-words">{{ $highlight->body }}</flux:text>
+                    @foreach ($highlights as $highlight)
+                        <flux:text wire:key="dashboard-highlight-{{ $highlight->id }}" class="whitespace-pre-line break-words">{{ $highlight->body }}</flux:text>
+                    @endforeach
                 </div>
             @empty
                 <flux:text class="text-center text-zinc-500">{{ __('No highlights from a week ago, a month ago or this day in past years yet.') }}</flux:text>

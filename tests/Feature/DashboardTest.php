@@ -40,3 +40,18 @@ test('the highlights card says when there is nothing to show', function () {
     Livewire::test(Dashboard::class)
         ->assertSee('No highlights from a week ago, a month ago or this day in past years yet.');
 });
+
+test('several highlights from one day share one card', function () {
+    $this->actingAs(User::factory()->create());
+    $this->travelTo(now()->setDate(2026, 11, 15)->setTime(12, 0));
+
+    DayHighlight::create(['date' => '2026-11-08', 'body' => 'Morning swim']);
+    DayHighlight::create(['date' => '2026-11-08', 'body' => 'Dinner with friends']);
+
+    $memories = Livewire::test(Dashboard::class)
+        ->assertSeeInOrder(['A week ago', 'Morning swim', 'Dinner with friends'])
+        ->get('highlightMemories');
+
+    expect($memories)->toHaveCount(1)
+        ->and($memories[0]['highlights'])->toHaveCount(2);
+});

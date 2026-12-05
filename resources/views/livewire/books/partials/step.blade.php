@@ -130,7 +130,7 @@
 @endif
 
 <flux:button variant="filled" icon:trailing="arrow-right" wire:click="goTo('{{ $this->nextStep() ?? 'done' }}')">
-    {{ $this->bookEntries->isEmpty() ? __('No reading, on to the highlight') : __('On to the highlight') }}
+    {{ $this->bookEntries->isEmpty() ? __('No reading, on to what you did') : __('On to what you did') }}
 </flux:button>
 
 <flux:text class="text-xs text-zinc-500">
