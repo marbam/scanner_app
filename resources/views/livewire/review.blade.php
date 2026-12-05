@@ -8,7 +8,7 @@
     <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
             <flux:heading size="xl">{{ $this->heading() }}</flux:heading>
-            <flux:subheading>{{ $dateFmt($range['start']) }} â€“ {{ $dateFmt($range['end']) }} Â· {{ trans_choice('{1} 1 day|[2,*] :count days', $range['days'], ['count' => $range['days']]) }}</flux:subheading>
+            <flux:subheading>{{ $dateFmt($range['start']) }} – {{ $dateFmt($range['end']) }} · {{ trans_choice('{1} 1 day|[2,*] :count days', $range['days'], ['count' => $range['days']]) }}</flux:subheading>
         </div>
 
         @if ($this instanceof \App\Livewire\Review\Month)
@@ -70,7 +70,10 @@
                 <div class="mt-2">
                     @foreach ($watching['shows'] as $show)
                         <div wire:key="review-show-{{ $show->id }}" class="{{ $row }}">
-                            <span class="truncate text-zinc-800 dark:text-zinc-100">{{ $show->title }}</span>
+                            <span class="flex min-w-0 items-center gap-3">
+                                @include('livewire.watching.partials.poster', ['url' => $show->posterUrl(), 'tv' => true])
+                                <span class="truncate text-zinc-800 dark:text-zinc-100">{{ $show->title }}</span>
+                            </span>
                             <span class="shrink-0 text-zinc-500">{{ trans_choice('{1} 1 day|[2,*] :count days', $show->entries_count, ['count' => $show->entries_count]) }}</span>
                         </div>
                     @endforeach
@@ -97,7 +100,10 @@
                 <div class="mt-2">
                     @foreach ($watching['films'] as $film)
                         <div wire:key="review-film-{{ $film->id }}" class="{{ $row }}">
-                            <span class="truncate text-zinc-800 dark:text-zinc-100">{{ $film->title }}@if ($film->year) <span class="text-zinc-500">({{ $film->year }})</span>@endif</span>
+                            <span class="flex min-w-0 items-center gap-3">
+                                @include('livewire.watching.partials.poster', ['url' => $film->posterUrl(), 'tv' => false])
+                                <span class="truncate text-zinc-800 dark:text-zinc-100">{{ $film->title }}@if ($film->year) <span class="text-zinc-500">({{ $film->year }})</span>@endif</span>
+                            </span>
                             @if ($film->entries_count > 1)
                                 <span class="shrink-0 text-zinc-500">{{ trans_choice('[2,*] :count viewings', $film->entries_count, ['count' => $film->entries_count]) }}</span>
                             @endif
@@ -166,6 +172,7 @@
                 <flux:heading size="sm">{{ __('Books read') }}</flux:heading>
                 @foreach ($books['books'] as $book)
                     <div wire:key="review-book-{{ $book->id }}" class="{{ $row }}">
+                        @include('livewire.books.partials.cover', ['url' => $book->coverUrl()])
                         <span class="min-w-0 flex-1">
                             <span class="block truncate text-zinc-800 dark:text-zinc-100">{{ $book->title }}</span>
                             @if ($book->author)
@@ -197,7 +204,7 @@
         <div>
             <flux:heading size="lg" class="flex items-center gap-2"><flux:icon name="calendar-days" variant="mini" /> {{ __('Habits') }}</flux:heading>
             <flux:text class="text-sm">
-                {{ $coverageLine($habits['coverage']) }}@if ($habits['coverage']['days'] > 0) Â· {{ trans_choice('{1} 1 day logged|[2,*] :count days logged', $habits['logged_days'], ['count' => number_format($habits['logged_days'])]) }}@endif
+                {{ $coverageLine($habits['coverage']) }}@if ($habits['coverage']['days'] > 0) · {{ trans_choice('{1} 1 day logged|[2,*] :count days logged', $habits['logged_days'], ['count' => number_format($habits['logged_days'])]) }}@endif
             </flux:text>
         </div>
 
@@ -212,7 +219,7 @@
                             <flux:badge size="sm" color="zinc">{{ __('Archived') }}</flux:badge>
                         @endif
                     </span>
-                    <span class="shrink-0 text-zinc-500">{{ trans_choice('{0} 0 days|{1} 1 day|[2,*] :count days', $days, ['count' => number_format($days)]) }} Â· {{ round($share * 100) }}%</span>
+                    <span class="shrink-0 text-zinc-500">{{ trans_choice('{0} 0 days|{1} 1 day|[2,*] :count days', $days, ['count' => number_format($days)]) }} · {{ round($share * 100) }}%</span>
                 </div>
                 <div class="h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
                     <div class="h-full rounded-full" style="width: {{ min(100, $share * 100) }}%; background-color: {{ $activity->color }}"></div>
@@ -226,4 +233,6 @@
             <flux:text class="text-xs text-zinc-500">{{ __('Percentages are of the days with habit data.') }}</flux:text>
         @endif
     </section>
+
+    @include('livewire.watching.partials.tmdb-credit')
 </div>

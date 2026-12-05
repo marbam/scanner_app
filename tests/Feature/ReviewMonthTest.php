@@ -2,6 +2,7 @@
 
 use App\Livewire\Review\Index as Review;
 use App\Livewire\Review\Month;
+use App\Models\Book;
 use App\Models\BookEntry;
 use App\Models\SteamGame;
 use App\Models\SteamGamePlay;
@@ -99,4 +100,24 @@ test('the chosen period button is highlighted, including numeric ones like 30 an
     $year = Livewire::test(Review::class)->call('setPeriod', '365');
     expect($selected($year->html(), '365'))->toBeTrue()
         ->and($selected($year->html(), 'ytd'))->toBeFalse();
+});
+
+test('shows, films and books are listed with their small poster or cover images', function () {
+    $show = WatchTitle::factory()->tv()->create(['title' => 'Slow Horses', 'poster_path' => '/slow-horses.jpg']);
+    $film = WatchTitle::factory()->create(['title' => 'Heat', 'poster_path' => '/heat.jpg']);
+    $noPoster = WatchTitle::factory()->create(['title' => 'Obscure Film', 'poster_path' => null]);
+    $book = Book::factory()->create(['title' => 'Piranesi', 'cover_id' => 12345]);
+
+    WatchEntry::factory()->for($show, 'title')->create(['watched_on' => '2026-12-02', 'location' => null]);
+    WatchEntry::factory()->for($film, 'title')->create(['watched_on' => '2026-12-03']);
+    WatchEntry::factory()->for($noPoster, 'title')->create(['watched_on' => '2026-12-04']);
+    BookEntry::factory()->for($book)->create(['read_on' => '2026-12-04']);
+
+    Livewire::test(Month::class)
+        ->assertSeeHtml('https://image.tmdb.org/t/p/w92/slow-horses.jpg')
+        ->assertSeeHtml('https://image.tmdb.org/t/p/w92/heat.jpg')
+        ->assertSeeHtml('https://covers.openlibrary.org/b/id/12345-S.jpg')
+        ->assertSeeHtml('loading="lazy"')
+        ->assertSee('Obscure Film')
+        ->assertSee('This product uses the TMDB API but is not endorsed or certified by TMDB.');
 });
