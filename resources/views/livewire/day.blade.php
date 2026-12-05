@@ -52,16 +52,23 @@
 
         @include('livewire.diary.partials.editor')
 
-        {{-- The label follows what's typed, so it never says "Skip" with a note in the box. --}}
+        {{--
+            "Save" while something is typed, otherwise Skip/On depending on saved notes.
+            The saved-notes part must stay plain server-rendered text: Alpine doesn't
+            re-read a directive's expression when Livewire re-renders, so baking it
+            into x-text would leave it stuck on whatever the page first loaded with.
+        --}}
         <flux:button variant="filled" icon:trailing="arrow-right" wire:click="addDiaryEntry(); goTo('highlight')">
-            <span x-text="($wire.newDiaryBody ?? '').trim() !== '' ? @js(__('Save, on to highlights')) : @js($this->diaryEntries->isEmpty() ? __('Skip, on to highlights') : __('On to highlights'))">{{ $this->diaryEntries->isEmpty() ? __('Skip, on to highlights') : __('On to highlights') }}</span>
+            <span x-cloak x-show="($wire.newDiaryBody ?? '').trim() !== ''">{{ __('Save, on to highlights') }}</span>
+            <span x-show="($wire.newDiaryBody ?? '').trim() === ''">{{ $this->diaryEntries->isEmpty() ? __('Skip, on to highlights') : __('On to highlights') }}</span>
         </flux:button>
     @elseif ($step === 'highlight')
         @include('livewire.highlights.partials.editor')
 
-        {{-- The label follows what's typed, so it never says "Skip" with a highlight in the box. --}}
+        {{-- Same pattern as the diary button above: keep saved-state text out of Alpine expressions. --}}
         <flux:button variant="filled" icon:trailing="arrow-right" wire:click="addHighlight(); goTo('done')">
-            <span x-text="($wire.newHighlight ?? '').trim() !== '' ? @js(__('Save, all done')) : @js($this->dayHighlights->isEmpty() ? __('Skip, all done') : __('All done'))">{{ $this->dayHighlights->isEmpty() ? __('Skip, all done') : __('All done') }}</span>
+            <span x-cloak x-show="($wire.newHighlight ?? '').trim() !== ''">{{ __('Save, all done') }}</span>
+            <span x-show="($wire.newHighlight ?? '').trim() === ''">{{ $this->dayHighlights->isEmpty() ? __('Skip, all done') : __('All done') }}</span>
         </flux:button>
     @elseif ($step !== 'done')
         @include('livewire.watching.partials.step')

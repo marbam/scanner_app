@@ -179,3 +179,26 @@ test('guests cannot reach the add highlight page', function () {
 
     $this->get(route('highlights.add'))->assertRedirect(route('login'));
 });
+
+test('the next-step button labels are never baked into Alpine expressions', function () {
+    // Alpine doesn't re-read a directive's expression when Livewire re-renders,
+    // so a label baked into x-text on first load stuck on "Skip" even after an
+    // entry was added. Saved-state labels must be plain server-rendered text.
+    $alpineExpressions = function (string $html): string {
+        preg_match_all('/\sx-(?:text|show|html|bind:[\w-]+)="([^"]*)"/', $html, $matches);
+
+        return html_entity_decode(implode("\n", $matches[1]));
+    };
+
+    $component = Livewire::test(Day::class)->call('goTo', 'highlight');
+    expect($alpineExpressions($component->html()))->not->toContain('Skip')->not->toContain('done');
+
+    $component->set('newHighlight', 'A highlight')->call('addHighlight')->assertSee('All done')->assertDontSee('Skip, all done');
+    expect($alpineExpressions($component->html()))->not->toContain('Skip')->not->toContain('done');
+
+    $component->call('goTo', 'diary');
+    expect($alpineExpressions($component->html()))->not->toContain('Skip')->not->toContain('highlights');
+
+    $component->set('newDiaryBody', 'A note')->call('addDiaryEntry')->assertSee('On to highlights')->assertDontSee('Skip, on to highlights');
+    expect($alpineExpressions($component->html()))->not->toContain('Skip')->not->toContain('highlights');
+});
