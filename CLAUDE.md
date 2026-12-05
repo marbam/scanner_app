@@ -144,6 +144,8 @@ Finishing: `books.finished_on` is the day a book was (most recently) finished, s
 - **Books:** "finished" uses `Book::finished()` with `finished_on` in the period, the same rule as Reading history.
 - **Habits:** active habits are always listed, archived ones only if they were done in the period. Percentages are of the days with habit data.
 
+**Month in review** (`review/month`, `App\Livewire\Review\Month`) is the same page over shorter periods: `mtd` (1st of this month to today) or `30` (the last 30 days, including today). It extends `Review\Index` and overrides `periods()`, `periodStart()` and `heading()`. Both render `livewire/review.blade.php` via `Index::render()`, and each links to the other. Gotcha: PHP turns numeric period keys (`'30'`, `'365'`) into ints in the `periods()` array, so the view compares `$period === (string) $key`.
+
 ### What to play (`games`)
 
 Rule-based (no AI) game picker over the owner's Steam library. `App\Models\SteamGame` is filled by two jobs: `SyncSteamLibrary` (official `IPlayerService/GetOwnedGames`, daily 04:00 UK; needs `STEAM_API_KEY` + `STEAM_ID` and the profile's "Game details" set to Public) and `FetchSteamGameDetails` (hourly, 50 games per run; store type/genres/categories from the unofficial `store.steampowered.com/api/appdetails`, community tags from SteamSpy, throttled ~1.5s per game). Re-syncs only update library fields, never the owner's `never_suggest`/`skipped_until` choices. Initial fill: `php artisan app:sync-steam-library` then `php artisan app:sync-steam-game-details` (~25 min for ~630 games; safe to re-run, it resumes). SteamSpy tag names are hyphenated (`Rogue-like`, `Rogue-lite`, `Base-Building`).

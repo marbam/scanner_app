@@ -5,23 +5,31 @@
 @endphp
 
 <div class="mx-auto flex h-full w-full max-w-3xl flex-1 flex-col gap-6">
-    <div>
-        <flux:heading size="xl">{{ __('Year in review') }}</flux:heading>
-        <flux:subheading>{{ $dateFmt($range['start']) }} – {{ $dateFmt($range['end']) }} · {{ trans_choice('{1} 1 day|[2,*] :count days', $range['days'], ['count' => $range['days']]) }}</flux:subheading>
+    <div class="flex flex-wrap items-start justify-between gap-2">
+        <div>
+            <flux:heading size="xl">{{ $this->heading() }}</flux:heading>
+            <flux:subheading>{{ $dateFmt($range['start']) }} â€“ {{ $dateFmt($range['end']) }} Â· {{ trans_choice('{1} 1 day|[2,*] :count days', $range['days'], ['count' => $range['days']]) }}</flux:subheading>
+        </div>
+
+        @if ($this instanceof \App\Livewire\Review\Month)
+            <flux:button :href="route('review')" wire:navigate size="sm" variant="ghost" icon="chart-bar">{{ __('Year in review') }}</flux:button>
+        @else
+            <flux:button :href="route('review.month')" wire:navigate size="sm" variant="ghost" icon="calendar">{{ __('Month in review') }}</flux:button>
+        @endif
     </div>
 
     <div class="grid grid-cols-2 gap-2 sm:max-w-sm">
-        @foreach (['ytd' => __('Year to date'), '365' => __('Last 365 days')] as $key => $label)
+        @foreach ($this::periods() as $key => $label)
             <button
                 type="button"
                 wire:click="setPeriod('{{ $key }}')"
                 wire:key="period-{{ $key }}"
                 @class([
                     'rounded-lg border px-3 py-2 text-sm font-medium transition',
-                    'border-zinc-800 bg-zinc-800 text-white dark:border-white dark:bg-white dark:text-zinc-900' => $period === $key,
-                    'border-zinc-200 bg-white text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200' => $period !== $key,
+                    'border-zinc-800 bg-zinc-800 text-white dark:border-white dark:bg-white dark:text-zinc-900' => $period === (string) $key,
+                    'border-zinc-200 bg-white text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200' => $period !== (string) $key,
                 ])
-            >{{ $label }}</button>
+            >{{ __($label) }}</button>
         @endforeach
     </div>
 
@@ -189,7 +197,7 @@
         <div>
             <flux:heading size="lg" class="flex items-center gap-2"><flux:icon name="calendar-days" variant="mini" /> {{ __('Habits') }}</flux:heading>
             <flux:text class="text-sm">
-                {{ $coverageLine($habits['coverage']) }}@if ($habits['coverage']['days'] > 0) · {{ trans_choice('{1} 1 day logged|[2,*] :count days logged', $habits['logged_days'], ['count' => number_format($habits['logged_days'])]) }}@endif
+                {{ $coverageLine($habits['coverage']) }}@if ($habits['coverage']['days'] > 0) Â· {{ trans_choice('{1} 1 day logged|[2,*] :count days logged', $habits['logged_days'], ['count' => number_format($habits['logged_days'])]) }}@endif
             </flux:text>
         </div>
 
@@ -204,7 +212,7 @@
                             <flux:badge size="sm" color="zinc">{{ __('Archived') }}</flux:badge>
                         @endif
                     </span>
-                    <span class="shrink-0 text-zinc-500">{{ trans_choice('{0} 0 days|{1} 1 day|[2,*] :count days', $days, ['count' => number_format($days)]) }} · {{ round($share * 100) }}%</span>
+                    <span class="shrink-0 text-zinc-500">{{ trans_choice('{0} 0 days|{1} 1 day|[2,*] :count days', $days, ['count' => number_format($days)]) }} Â· {{ round($share * 100) }}%</span>
                 </div>
                 <div class="h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
                     <div class="h-full rounded-full" style="width: {{ min(100, $share * 100) }}%; background-color: {{ $activity->color }}"></div>

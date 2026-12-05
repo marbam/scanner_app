@@ -22,6 +22,7 @@ use App\Livewire\Interests\Index as InterestsIndex;
 use App\Livewire\PlanningApplications\Index as PlanningApplicationsIndex;
 use App\Livewire\Reminders\Index as RemindersIndex;
 use App\Livewire\Review\Index as ReviewIndex;
+use App\Livewire\Review\Month as ReviewMonth;
 use App\Livewire\Squares\Board as SquaresBoard;
 use App\Livewire\Twitter\Memories\Index as TwitterMemoriesIndex;
 use App\Livewire\Watching\Backdate as WatchingBackdate;
@@ -49,6 +50,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('diary/add', DiaryAdd::class)->name('diary.add');
 
     Route::livewire('review', ReviewIndex::class)->name('review');
+
+    Route::livewire('review/month', ReviewMonth::class)->name('review.month');
 
     Route::livewire('scans', InterestsIndex::class)->name('scans.index');
 

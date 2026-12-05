@@ -44,6 +44,10 @@
                         {{ __('Year in review') }}
                     </flux:sidebar.item>
 
+                    <flux:sidebar.item icon="calendar" :href="route('review.month')" :current="request()->routeIs('review.month')" wire:navigate>
+                        {{ __('Month in review') }}
+                    </flux:sidebar.item>
+
                     <flux:sidebar.item icon="document-magnifying-glass" :href="route('scans.index')" :current="request()->routeIs('scans.index')" wire:navigate>
                         {{ __('Scans') }}
                     </flux:sidebar.item>

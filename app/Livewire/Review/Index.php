@@ -13,6 +13,7 @@ use App\Models\WatchTitle;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
+use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -27,6 +28,9 @@ use Livewire\Component;
  * A tracker started mid-year only covers part of the period, and averages
  * are worked out over the days it covers.
  *
+ * Review\Month is the same page over shorter periods: it overrides periods(),
+ * periodStart() and heading(), and both render `livewire.review`.
+ *
  * @property-read array{start: string, end: string, days: int} $range
  * @property-read array{coverage: array{days: int, from: string|null}, shows: Collection<int, WatchTitle>, films: Collection<int, WatchTitle>, tv_days: int, cinema: int} $watching
  * @property-read array{coverage: array{days: int, from: string|null}, minutes: int, per_day: float, games: list<array{name: string, minutes: int, days: int, per_day: float}>} $games
@@ -36,24 +40,51 @@ use Livewire\Component;
 #[Title('Year in review')]
 class Index extends Component
 {
-    public const PERIODS = ['ytd', '365'];
-
+    /** Defaults to the first of periods(). */
     #[Url]
     public string $period = 'ytd';
 
+    /**
+     * The periods to choose between, key => button label (translated in the
+     * view). The first is the default. PHP turns numeric keys like `365` into
+     * ints, so compare keys as strings.
+     *
+     * @return array<int|string, string>
+     */
+    public static function periods(): array
+    {
+        return ['ytd' => 'Year to date', '365' => 'Last 365 days'];
+    }
+
+    public function heading(): string
+    {
+        return __('Year in review');
+    }
+
+    /** The first day of the current period, given its last day (today). */
+    protected function periodStart(Carbon $end): Carbon
+    {
+        return $this->period === '365' ? $end->copy()->subDays(364) : $end->copy()->startOfYear();
+    }
+
     public function mount(): void
     {
-        if (! in_array($this->period, self::PERIODS, true)) {
-            $this->period = 'ytd';
+        if (! array_key_exists($this->period, static::periods())) {
+            $this->period = (string) array_key_first(static::periods());
         }
     }
 
     public function setPeriod(string $period): void
     {
-        if (in_array($period, self::PERIODS, true)) {
+        if (array_key_exists($period, static::periods())) {
             $this->period = $period;
             unset($this->range, $this->watching, $this->games, $this->books, $this->habits);
         }
+    }
+
+    public function render(): View
+    {
+        return view('livewire.review');
     }
 
     /**
@@ -65,7 +96,7 @@ class Index extends Component
     public function range(): array
     {
         $end = Carbon::parse(Today::today());
-        $start = $this->period === '365' ? $end->copy()->subDays(364) : $end->copy()->startOfYear();
+        $start = $this->periodStart($end);
 
         return [
             'start' => $start->toDateString(),
