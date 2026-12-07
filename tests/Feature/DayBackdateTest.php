@@ -7,6 +7,8 @@ use App\Models\BookEntry;
 use App\Models\HabitActivity;
 use App\Models\HabitEntry;
 use App\Models\User;
+use App\Models\WatchEntry;
+use App\Models\WatchTitle;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -87,4 +89,18 @@ test('future dates are refused', function () {
         ->assertSet('date', '2026-11-07')
         ->call('previousDay')
         ->assertSet('date', '2026-11-06');
+});
+
+test('films logged while backdating go against the picked date, and future dates are refused', function () {
+    $film = WatchTitle::factory()->create();
+
+    Livewire::test(Backdate::class)
+        ->set('date', '2026-10-31')
+        ->call('goTo', 'films')
+        ->call('chooseTitle', $film->id)
+        ->call('add')
+        ->set('date', '2027-01-01')
+        ->assertSet('date', '2026-11-07');
+
+    expect(WatchEntry::sole()->watched_on->toDateString())->toBe('2026-10-31');
 });

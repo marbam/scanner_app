@@ -162,7 +162,7 @@
 
             <div class="flex flex-wrap gap-2">
                 <flux:button :href="route('habits.tracker')" wire:navigate icon="squares-2x2">{{ __('Habit tracker') }}</flux:button>
-                <flux:button :href="route('watching.history')" wire:navigate icon="film">{{ __('Watch history') }}</flux:button>
+                <flux:button :href="route('review.month')" wire:navigate icon="chart-bar">{{ __('Month in review') }}</flux:button>
                 <flux:button :href="route('books.history')" wire:navigate icon="book-open">{{ __('Reading history') }}</flux:button>
                 <flux:button :href="route('diary.history')" wire:navigate icon="pencil">{{ __('Diary') }}</flux:button>
                 <flux:button :href="route('highlights.history')" wire:navigate icon="sparkles">{{ __('Highlights') }}</flux:button>

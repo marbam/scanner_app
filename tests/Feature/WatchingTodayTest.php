@@ -1,6 +1,5 @@
 <?php
 
-use App\Livewire\Watching\Backdate;
 use App\Livewire\Watching\Today;
 use App\Models\User;
 use App\Models\WatchEntry;
@@ -14,10 +13,8 @@ beforeEach(function () {
     $this->travelTo(now()->setDate(2026, 11, 7)->setTime(12, 0));
 });
 
-test('the pages load', function () {
-    $this->get(route('watching.today'))->assertOk()->assertSee('What did you watch?');
-    $this->get(route('watching.backdate'))->assertOk();
-    $this->get(route('watching.history'))->assertOk();
+test('the watching step flow renders', function () {
+    Livewire::test(Today::class)->assertOk()->assertSee('What did you watch?');
 });
 
 test('picking a new show from TMDB search logs it for today in one tap', function () {
@@ -171,21 +168,6 @@ test('the today page ignores attempts to change its date', function () {
         ->call('add');
 
     expect(WatchEntry::sole()->watched_on->toDateString())->toBe('2026-11-07');
-});
-
-test('backdating defaults to yesterday, logs against the picked date and refuses future dates', function () {
-    $film = WatchTitle::factory()->create();
-
-    Livewire::test(Backdate::class)
-        ->assertSet('date', '2026-11-06')
-        ->set('date', '2026-10-31')
-        ->call('goTo', 'films')
-        ->call('chooseTitle', $film->id)
-        ->call('add')
-        ->set('date', '2027-01-01')
-        ->assertSet('date', '2026-11-07');
-
-    expect(WatchEntry::sole()->watched_on->toDateString())->toBe('2026-10-31');
 });
 
 test('a TMDB failure shows a message instead of breaking the page', function () {

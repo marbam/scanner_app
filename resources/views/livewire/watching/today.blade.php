@@ -32,15 +32,6 @@
     @else
         <div class="flex flex-col gap-4">
             @include('livewire.watching.partials.summary')
-
-            <div class="flex flex-wrap gap-2">
-                <flux:button :href="route('watching.history')" wire:navigate icon="magnifying-glass">{{ __('History') }}</flux:button>
-                @unless ($this->isBackdating())
-                    <flux:button :href="route('watching.backdate')" wire:navigate variant="ghost" icon="clock">{{ __('Log an earlier day') }}</flux:button>
-                @else
-                    <flux:button wire:click="previousDay" variant="ghost" icon="chevron-left">{{ __('Day before') }}</flux:button>
-                @endunless
-            </div>
         </div>
     @endif
 

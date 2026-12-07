@@ -64,10 +64,6 @@
                 </flux:sidebar.group>
 
                 <flux:sidebar.group :heading="__('Habit Tracker')" class="grid">
-                    <flux:sidebar.item icon="calendar-days" :href="route('habits.log')" :current="request()->routeIs('habits.log')" wire:navigate>
-                        {{ __('Log') }}
-                    </flux:sidebar.item>
-
                     <flux:sidebar.item icon="squares-2x2" :href="route('habits.tracker')" :current="request()->routeIs('habits.tracker')" wire:navigate>
                         {{ __('Tracker') }}
                     </flux:sidebar.item>
@@ -78,20 +74,6 @@
 
                     <flux:sidebar.item icon="adjustments-horizontal" :href="route('habits.activities')" :current="request()->routeIs('habits.activities')" wire:navigate>
                         {{ __('Activities') }}
-                    </flux:sidebar.item>
-                </flux:sidebar.group>
-
-                <flux:sidebar.group :heading="__('Watching')" class="grid">
-                    <flux:sidebar.item icon="tv" :href="route('watching.today')" :current="request()->routeIs('watching.today')" wire:navigate>
-                        {{ __('Today') }}
-                    </flux:sidebar.item>
-
-                    <flux:sidebar.item icon="clock" :href="route('watching.backdate')" :current="request()->routeIs('watching.backdate')" wire:navigate>
-                        {{ __('Backdate') }}
-                    </flux:sidebar.item>
-
-                    <flux:sidebar.item icon="film" :href="route('watching.history')" :current="request()->routeIs('watching.history')" wire:navigate>
-                        {{ __('History') }}
                     </flux:sidebar.item>
                 </flux:sidebar.group>
 
