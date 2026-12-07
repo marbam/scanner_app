@@ -11,11 +11,13 @@
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Platform')" class="grid">
+                <flux:sidebar.group class="grid">
                     <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
+                </flux:sidebar.group>
 
+                <flux:sidebar.group :heading="__('Log')" class="grid">
                     <flux:sidebar.item icon="sun" :href="route('day')" :current="request()->routeIs('day')" wire:navigate>
                         {{ __('Your day') }}
                     </flux:sidebar.item>
@@ -24,30 +26,34 @@
                         {{ __('Backdate your day') }}
                     </flux:sidebar.item>
 
-                    <flux:sidebar.item icon="sparkles" :href="route('highlights.history')" :current="request()->routeIs('highlights.history')" wire:navigate>
-                        {{ __('Highlights') }}
-                    </flux:sidebar.item>
-
                     <flux:sidebar.item icon="plus-circle" :href="route('highlights.add')" :current="request()->routeIs('highlights.add')" wire:navigate>
                         {{ __('Add highlight') }}
+                    </flux:sidebar.item>
+
+                    <flux:sidebar.item icon="pencil-square" :href="route('diary.add')" :current="request()->routeIs('diary.add')" wire:navigate>
+                        {{ __('What did you do?') }}
+                    </flux:sidebar.item>
+                </flux:sidebar.group>
+
+                <flux:sidebar.group :heading="__('Look back')" class="grid">
+                    <flux:sidebar.item icon="sparkles" :href="route('highlights.history')" :current="request()->routeIs('highlights.history')" wire:navigate>
+                        {{ __('Highlights') }}
                     </flux:sidebar.item>
 
                     <flux:sidebar.item icon="pencil" :href="route('diary.history')" :current="request()->routeIs('diary.history')" wire:navigate>
                         {{ __('Diary') }}
                     </flux:sidebar.item>
 
-                    <flux:sidebar.item icon="pencil-square" :href="route('diary.add')" :current="request()->routeIs('diary.add')" wire:navigate>
-                        {{ __('What did you do?') }}
+                    <flux:sidebar.item icon="calendar" :href="route('review.month')" :current="request()->routeIs('review.month')" wire:navigate>
+                        {{ __('Month in review') }}
                     </flux:sidebar.item>
 
                     <flux:sidebar.item icon="chart-bar" :href="route('review')" :current="request()->routeIs('review')" wire:navigate>
                         {{ __('Year in review') }}
                     </flux:sidebar.item>
+                </flux:sidebar.group>
 
-                    <flux:sidebar.item icon="calendar" :href="route('review.month')" :current="request()->routeIs('review.month')" wire:navigate>
-                        {{ __('Month in review') }}
-                    </flux:sidebar.item>
-
+                <flux:sidebar.group :heading="__('Watchers')" class="grid">
                     <flux:sidebar.item icon="document-magnifying-glass" :href="route('scans.index')" :current="request()->routeIs('scans.index')" wire:navigate>
                         {{ __('Scans') }}
                     </flux:sidebar.item>
