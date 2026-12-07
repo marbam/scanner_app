@@ -8,6 +8,7 @@ use App\Models\DayHighlight;
 use App\Models\FacebookPost;
 use App\Models\PlanningApplication;
 use App\Models\Tweet;
+use App\Models\YearlyEvent;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -65,6 +66,34 @@ class Index extends Component
         }
 
         return $memories;
+    }
+
+    /**
+     * Active yearly events coming up within YearlyEvent::DAYS_BEFORE days
+     * (today included), soonest first, using UK dates.
+     *
+     * @return list<array{event: YearlyEvent, on: Carbon, days_away: int}>
+     */
+    #[Computed]
+    public function upcomingYearlyEvents(): array
+    {
+        $today = Carbon::today('Europe/London');
+
+        $upcoming = [];
+
+        foreach (YearlyEvent::active()->orderBy('label')->get() as $event) {
+            $on = $event->nextOccurrence($today);
+            $daysAway = (int) round($today->diffInDays($on));
+
+            if ($daysAway <= YearlyEvent::DAYS_BEFORE) {
+                $upcoming[] = ['event' => $event, 'on' => $on, 'days_away' => $daysAway];
+            }
+        }
+
+        // usort is stable, so events on the same day stay in label order.
+        usort($upcoming, fn (array $a, array $b) => $a['days_away'] <=> $b['days_away']);
+
+        return $upcoming;
     }
 
     /**

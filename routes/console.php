@@ -9,6 +9,7 @@ use App\Jobs\FetchSteamGameDetails;
 use App\Jobs\ScanBristolAdvertPlanningApplications;
 use App\Jobs\SendDueReminders;
 use App\Jobs\SendHabitLogReminder;
+use App\Jobs\SendYearlyEventReminders;
 use App\Jobs\SyncSteamLibrary;
 use App\Models\Alert;
 use App\Models\Interest;
@@ -54,6 +55,8 @@ Schedule::job(ScanBristolAdvertPlanningApplications::class)->dailyAt('08:00')->t
 Schedule::job(SendHabitLogReminder::class)->dailyAt('20:00')->timezone('Europe/London');
 
 Schedule::job(SendDueReminders::class)->everyMinute()->timezone('Europe/London');
+
+Schedule::job(SendYearlyEventReminders::class)->dailyAt('09:00')->timezone('Europe/London');
 
 Schedule::job(SyncSteamLibrary::class)->dailyAt('04:00')->timezone('Europe/London');
 

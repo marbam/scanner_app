@@ -1,7 +1,10 @@
 <div class="flex h-full w-full flex-1 flex-col gap-8">
     <div>
         <flux:heading size="xl">{{ __('Reminders') }}</flux:heading>
-        <flux:subheading>{{ __('Get a push notification at a set time on the days you choose.') }}</flux:subheading>
+        <flux:subheading>
+            {{ __('Get a push notification at a set time on the days you choose.') }}
+            <flux:link :href="route('reminders.yearly')" wire:navigate>{{ __('Yearly events') }}</flux:link>
+        </flux:subheading>
     </div>
 
     <form wire:submit="addReminder" class="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">

@@ -87,7 +87,8 @@ The app has grown into a general personal dashboard beyond the Interest/Interest
 
 ### Dashboard (`/dashboard`)
 
-`App\Livewire\Dashboard\Index` (view: `resources/views/livewire/dashboard.blade.php`) is the landing page and is deliberately mobile-first — the owner checks it on their phone first thing in the morning. It surfaces five things at a glance, each with a "View all" link to the full page:
+`App\Livewire\Dashboard\Index` (view: `resources/views/livewire/dashboard.blade.php`) is the landing page and is deliberately mobile-first — the owner checks it on their phone first thing in the morning. It surfaces six things at a glance, each with a "View all" link to the full page:
+- **Coming up**: active `YearlyEvent`s (see "Reminders" below) falling within the next `YearlyEvent::DAYS_BEFORE` (28) days, today included, soonest first, using UK dates. "View all" goes to `reminders/yearly`.
 - **Your highlights**: `DayHighlight`s from exactly a week ago, a month ago, and this day in earlier years, using UK dates, one card per day (a day can have several). Today's own highlights are left out. "View all" goes to `highlights` (`App\Livewire\Highlights\History`, view `livewire/highlights/history.blade.php`): every highlight grouped by day, newest first, searchable by text and filterable by year. Quick buttons above the cards go to Your Day, Add highlight and What did you do?.
 - **Facebook memories** and **Twitter memories** for today's date across all past years (same query shape as the two Memories pages below, just filtered to today and rendered compactly).
 - **Scans gone live** — `Alert`s (see "Domain model" above) with `detected_at` in the last 24 hours, so a released Interest shows up here as well as in the Pushover notification, without a separate trip to `/scans`.
@@ -155,6 +156,10 @@ Achievement progress (`achievements_total`/`achievements_unlocked`; null = unkno
 Play log: `SyncSteamLibrary` also records `App\Models\SteamGamePlay` rows (one per game per UK date, plus minutes). Steam has no play-history API, so each sync compares every game's `playtime_forever`/`last_played_at` with the previous sync. A game whose total went up or whose last-played time moved is logged against the UK date of its latest session. The very first import logs nothing, since there's no earlier sync to compare with. Because the sync runs once a day, play on two different days between syncs all lands on the later date. View it on the `games/played` page (`App\Livewire\Games\Played`, grouped by day over 7/30/90/365 days) or with `php artisan app:steam-play-log [--days=14]`.
 
 `App\Support\GameSuggester` scores eligible games against tag weights in `config/steam_moods.php` (tune suggestions there), weighting a game's top tags more heavily, then draws a few at random from the top `pool_size`. Single-player rule: a game is excluded only if Steam lists it as multiplayer and *not* single-player — games with both (e.g. Ticket to Ride vs AI) stay in. `App\Livewire\Games\Index` (view `livewire/games.blade.php`) is the question/results page.
+
+### Reminders (`reminders`, `reminders/yearly`)
+
+`App\Models\Reminder` holds daily/weekly reminders (time + days of week, optional fire-once), sent by `SendDueReminders` every minute. `App\Models\YearlyEvent` holds yearly life events (`label`, `date`, `remind_before`, `is_active`). Only the month and day of `date` matter; the year is kept as entered. `SendYearlyEventReminders` runs daily at 09:00 UK and sends a Pushover on the day, plus one `YearlyEvent::DAYS_BEFORE` (28) days ahead when `remind_before` is on. A 29 February event falls on 28 February in non-leap years (`occursOn()`/`nextOccurrence()`). `App\Livewire\Reminders\Yearly` (view `livewire/reminders/yearly.blade.php`) lists events soonest-first with add/edit/toggle/delete.
 
 ### Play: Squares and Amoeba
 

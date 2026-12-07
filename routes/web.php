@@ -21,6 +21,7 @@ use App\Livewire\Highlights\History as HighlightsHistory;
 use App\Livewire\Interests\Index as InterestsIndex;
 use App\Livewire\PlanningApplications\Index as PlanningApplicationsIndex;
 use App\Livewire\Reminders\Index as RemindersIndex;
+use App\Livewire\Reminders\Yearly as RemindersYearly;
 use App\Livewire\Review\Index as ReviewIndex;
 use App\Livewire\Review\Month as ReviewMonth;
 use App\Livewire\Squares\Board as SquaresBoard;
@@ -78,6 +79,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('watching/history', WatchingHistory::class)->name('watching.history');
 
     Route::livewire('reminders', RemindersIndex::class)->name('reminders.index');
+
+    Route::livewire('reminders/yearly', RemindersYearly::class)->name('reminders.yearly');
 
     Route::livewire('games', GamesIndex::class)->name('games.index');
 

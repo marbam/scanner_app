@@ -3,6 +3,7 @@
 use App\Livewire\Dashboard\Index as Dashboard;
 use App\Models\DayHighlight;
 use App\Models\User;
+use App\Models\YearlyEvent;
 use Livewire\Livewire;
 
 test('guests are redirected to the login page', function () {
@@ -54,4 +55,30 @@ test('several highlights from one day share one card', function () {
 
     expect($memories)->toHaveCount(1)
         ->and($memories[0]['highlights'])->toHaveCount(2);
+});
+
+test('the dashboard lists active yearly events in the next 28 days, soonest first', function () {
+    $this->actingAs(User::factory()->create());
+    $this->travelTo(now()->setDate(2026, 12, 7)->setTime(12, 0));
+
+    YearlyEvent::factory()->create(['label' => 'In four weeks', 'date' => '1980-01-04']);
+    YearlyEvent::factory()->create(['label' => 'Today event', 'date' => '1990-12-07']);
+    YearlyEvent::factory()->create(['label' => 'Too far off', 'date' => '1980-01-05']);
+    YearlyEvent::factory()->create(['label' => 'Already passed', 'date' => '1980-12-06']);
+    YearlyEvent::factory()->inactive()->create(['label' => 'Switched off', 'date' => '1980-12-10']);
+
+    $component = Livewire::test(Dashboard::class)
+        ->assertSeeInOrder(['Today event', 'In four weeks'])
+        ->assertSee('In 28 days')
+        ->assertDontSee('Too far off')
+        ->assertDontSee('Already passed')
+        ->assertDontSee('Switched off');
+
+    expect(array_column($component->instance()->upcomingYearlyEvents, 'days_away'))->toBe([0, 28]);
+});
+
+test('the coming up card says when there is nothing to show', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(Dashboard::class)->assertSee('No yearly events in the next 28 days.');
 });

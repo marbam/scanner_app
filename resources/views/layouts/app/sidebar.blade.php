@@ -105,6 +105,10 @@
                     <flux:sidebar.item icon="bell" :href="route('reminders.index')" :current="request()->routeIs('reminders.index')" wire:navigate>
                         {{ __('Reminders') }}
                     </flux:sidebar.item>
+
+                    <flux:sidebar.item icon="cake" :href="route('reminders.yearly')" :current="request()->routeIs('reminders.yearly')" wire:navigate>
+                        {{ __('Yearly events') }}
+                    </flux:sidebar.item>
                 </flux:sidebar.group>
 
                 <flux:sidebar.group :heading="__('Play')" class="grid">

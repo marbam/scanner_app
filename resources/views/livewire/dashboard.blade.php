@@ -49,6 +49,37 @@
         </div>
     </div>
 
+    <div class="flex flex-col gap-4 rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
+        <div class="flex items-center justify-between gap-4">
+            <flux:heading size="lg">{{ __('Coming up') }}</flux:heading>
+            <flux:button href="{{ route('reminders.yearly') }}" size="sm" variant="ghost" icon-trailing="chevron-right" wire:navigate>
+                {{ __('View all') }}
+            </flux:button>
+        </div>
+
+        <div class="flex flex-col gap-3">
+            @forelse ($this->upcomingYearlyEvents as ['event' => $event, 'on' => $on, 'days_away' => $daysAway])
+                <div wire:key="dashboard-yearly-{{ $event->id }}" class="flex flex-wrap items-center justify-between gap-2 rounded-lg border-l-4 border-rose-400 bg-rose-50/50 p-3 shadow-sm dark:border-rose-500 dark:bg-rose-950/20">
+                    <div class="flex flex-col">
+                        <flux:text class="font-medium">{{ $event->label }}</flux:text>
+                        <flux:text size="sm" class="text-zinc-500">{{ $on->format('l j F') }}</flux:text>
+                    </div>
+                    <flux:badge size="sm" color="rose">
+                        @if ($daysAway === 0)
+                            {{ __('Today') }}
+                        @elseif ($daysAway === 1)
+                            {{ __('Tomorrow') }}
+                        @else
+                            {{ __('In :days days', ['days' => $daysAway]) }}
+                        @endif
+                    </flux:badge>
+                </div>
+            @empty
+                <flux:text class="text-center text-zinc-500">{{ __('No yearly events in the next :days days.', ['days' => \App\Models\YearlyEvent::DAYS_BEFORE]) }}</flux:text>
+            @endforelse
+        </div>
+    </div>
+
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div class="flex flex-col gap-4 rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
             <div class="flex items-center justify-between gap-4">
