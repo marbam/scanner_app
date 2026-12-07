@@ -11,7 +11,23 @@
                 <flux:heading size="sm">{{ $grid['name'] }}</flux:heading>
             </div>
 
-            <div class="overflow-x-auto pb-2">
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-600 dark:text-zinc-300">
+                <span>
+                    {{ __('Current streak') }}:
+                    <span class="font-semibold text-zinc-900 dark:text-white">{{ trans_choice(':count day|:count days', $grid['current_streak'], ['count' => $grid['current_streak']]) }}</span>
+                </span>
+                <span>
+                    {{ __('Best') }}:
+                    <span class="font-semibold text-zinc-900 dark:text-white">{{ trans_choice(':count day|:count days', $grid['best_streak'], ['count' => $grid['best_streak']]) }}</span>
+                </span>
+                <span>
+                    {{ __('Last 30 days') }}:
+                    <span class="font-semibold text-zinc-900 dark:text-white">{{ $grid['last_30'] }}/30</span>
+                </span>
+            </div>
+
+            {{-- Opens scrolled to the newest end, so recent weeks show first on a phone. --}}
+            <div class="overflow-x-auto pb-2" x-data x-init="$el.scrollLeft = $el.scrollWidth">
                 <div class="flex gap-1">
                     @foreach ($grid['weeks'] as $week)
                         <div class="flex flex-col gap-1">
@@ -41,7 +57,7 @@
         <flux:heading size="sm">{{ __('Overall') }}</flux:heading>
         <flux:subheading>{{ __('Every activity combined, weighted score per day — lighter green is a lower score, darker is higher.') }}</flux:subheading>
 
-        <div class="overflow-x-auto pb-2">
+        <div class="overflow-x-auto pb-2" x-data x-init="$el.scrollLeft = $el.scrollWidth">
             <div class="flex gap-1">
                 @foreach ($this->summaryGrid as $week)
                     <div class="flex flex-col gap-1">
