@@ -154,6 +154,35 @@
         </div>
     </div>
 
+    @php $deals = $this->wishlistDeals; @endphp
+    @if ($deals['wishlist'] > 0)
+        <div class="flex flex-col gap-4 rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
+            <div class="flex items-center justify-between gap-4">
+                <flux:heading size="lg">{{ __('Wishlist deals') }}</flux:heading>
+                <flux:button href="{{ route('games.deals') }}" size="sm" variant="ghost" icon-trailing="chevron-right" wire:navigate>
+                    {{ __('View all') }}
+                </flux:button>
+            </div>
+
+            @if ($deals['on_sale'] > 0)
+                <flux:text>
+                    {{ trans_choice(':count wishlist game on sale|:count wishlist games on sale', $deals['on_sale']) }}
+                    @if ($deals['lows'] > 0)
+                        · <a href="{{ route('games.deals', ['show' => 'lows']) }}" wire:navigate class="font-medium text-emerald-700 hover:underline dark:text-emerald-400">{{ trans_choice(':count at an all-time low|:count at all-time lows', $deals['lows']) }}</a>
+                    @endif
+                </flux:text>
+
+                <div class="flex flex-col gap-2">
+                    @foreach ($deals['top'] as $game)
+                        @include('livewire.games.partials.deal-row', ['game' => $game, 'compact' => true])
+                    @endforeach
+                </div>
+            @else
+                <flux:text class="text-center text-zinc-500">{{ __('Nothing on your wishlist is on sale right now.') }}</flux:text>
+            @endif
+        </div>
+    @endif
+
     <div class="flex flex-col gap-4 rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
         <div class="flex items-center justify-between gap-4">
             <flux:heading size="lg">{{ __('Scans gone live') }}</flux:heading>

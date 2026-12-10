@@ -10,6 +10,7 @@ use App\Livewire\Diary\Add as DiaryAdd;
 use App\Livewire\Diary\History as DiaryHistory;
 use App\Livewire\Facebook\Memories\Index as FacebookMemoriesIndex;
 use App\Livewire\Facebook\Posts\Index as FacebookPostsIndex;
+use App\Livewire\Games\Deals as GamesDeals;
 use App\Livewire\Games\Index as GamesIndex;
 use App\Livewire\Games\Played as GamesPlayed;
 use App\Livewire\Habits\Activities as HabitsActivities;
@@ -73,6 +74,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('games', GamesIndex::class)->name('games.index');
 
     Route::livewire('games/played', GamesPlayed::class)->name('games.played');
+
+    Route::livewire('games/deals', GamesDeals::class)->name('games.deals');
 
     Route::livewire('squares', SquaresBoard::class)->name('squares');
 

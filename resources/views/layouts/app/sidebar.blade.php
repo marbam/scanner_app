@@ -108,6 +108,10 @@
                         {{ __('Played') }}
                     </flux:sidebar.item>
 
+                    <flux:sidebar.item icon="tag" :href="route('games.deals')" :current="request()->routeIs('games.deals')" wire:navigate>
+                        {{ __('Wishlist deals') }}
+                    </flux:sidebar.item>
+
                     <flux:sidebar.item icon="squares-2x2" :href="route('squares')" :current="request()->routeIs('squares')" wire:navigate>
                         {{ __('Squares') }}
                     </flux:sidebar.item>

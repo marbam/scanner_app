@@ -53,6 +53,16 @@ return [
         'steam_id' => env('STEAM_ID'),
     ],
 
+    'itad' => [
+        'key' => env('ITAD_API_KEY'),
+        'country' => env('ITAD_COUNTRY', 'GB'),
+        // Comma-separated ITAD shop IDs whose deals are ignored (list them with
+        // GET api.isthereanydeal.com/service/shops/v1?country=GB). Default:
+        // Epic Game Store (16, not a Steam copy) and GamesPlanet DE/FR/US (27, 28, 29,
+        // foreign storefronts that may be region-locked or charge in EUR/USD).
+        'exclude_shops' => env('ITAD_EXCLUDE_SHOPS', '16,27,28,29'),
+    ],
+
     'tmdb' => [
         'key' => env('TMDB_API_KEY'),
     ],

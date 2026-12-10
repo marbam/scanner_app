@@ -8,6 +8,7 @@ use App\Models\DayHighlight;
 use App\Models\FacebookPost;
 use App\Models\PlanningApplication;
 use App\Models\Tweet;
+use App\Models\WishlistGame;
 use App\Models\YearlyEvent;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,6 +21,9 @@ use Livewire\Component;
 #[Title('Dashboard')]
 class Index extends Component
 {
+    /** How many wishlist deals the dashboard card lists. */
+    public const TOP_DEALS = 3;
+
     /**
      * Highlights from a week ago, a month ago, and this day in earlier years,
      * newest first. Dates are UK dates, the same as Your Day writes them.
@@ -152,6 +156,24 @@ class Index extends Component
             ->where('created_at', '>=', now()->subDay())
             ->orderByDesc('created_at')
             ->get();
+    }
+
+    /**
+     * A summary of wishlist deals rather than a list: in a big Steam sale
+     * most of the wishlist can be on sale at once. Counts plus the top few
+     * (all-time lows first, then the biggest cut); the deals page has the rest.
+     *
+     * @return array{wishlist: int, on_sale: int, lows: int, top: Collection<int, WishlistGame>}
+     */
+    #[Computed]
+    public function wishlistDeals(): array
+    {
+        return [
+            'wishlist' => WishlistGame::count(),
+            'on_sale' => WishlistGame::onSale()->count(),
+            'lows' => WishlistGame::atLow()->count(),
+            'top' => WishlistGame::onSale()->bestDealsFirst()->limit(self::TOP_DEALS)->get(),
+        ];
     }
 
     /**

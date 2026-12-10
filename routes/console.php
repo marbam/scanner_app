@@ -5,6 +5,7 @@ use App\Jobs\CheckComedyFestivalOnSale;
 use App\Jobs\CheckRyanairAvailability;
 use App\Jobs\CheckShowcaseCinemaOnSale;
 use App\Jobs\CheckTicketmasterEventOnSale;
+use App\Jobs\CheckWishlistDeals;
 use App\Jobs\FetchSteamAchievements;
 use App\Jobs\FetchSteamGameDetails;
 use App\Jobs\ScanBristolAdvertPlanningApplications;
@@ -12,6 +13,7 @@ use App\Jobs\SendDueReminders;
 use App\Jobs\SendHabitLogReminder;
 use App\Jobs\SendYearlyEventReminders;
 use App\Jobs\SyncSteamLibrary;
+use App\Jobs\SyncSteamWishlist;
 use App\Models\Alert;
 use App\Models\Interest;
 use App\Models\InterestCheck;
@@ -68,6 +70,12 @@ Schedule::job(SendDueReminders::class)->everyMinute()->timezone('Europe/London')
 Schedule::job(SendYearlyEventReminders::class)->dailyAt('09:00')->timezone('Europe/London');
 
 Schedule::job(SyncSteamLibrary::class)->dailyAt('04:00')->timezone('Europe/London');
+
+// Steam's sales and daily deals change over at 18:00 UK time, so refresh the
+// wishlist just after and check ITAD once a day after that. One run a day
+// means at most one "all-time low" Pushover digest a day.
+Schedule::job(SyncSteamWishlist::class)->dailyAt('18:30')->timezone('Europe/London');
+Schedule::job(CheckWishlistDeals::class)->dailyAt('19:00')->timezone('Europe/London');
 
 // Picks up details/tags for newly bought games; a no-op once everything's filled in.
 Schedule::job(new FetchSteamGameDetails(limit: 50))->hourlyAt(15);
