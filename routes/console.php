@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\CheckComedyFestivalLineup;
 use App\Jobs\CheckComedyFestivalOnSale;
 use App\Jobs\CheckRyanairAvailability;
 use App\Jobs\CheckShowcaseCinemaOnSale;
@@ -38,6 +39,14 @@ Schedule::call(function () {
 
 Schedule::call(function () {
     Interest::where('provider', 'showcase_cinemas')
+// Line-up watcher: never 'released', so no status filter. Five past the hour
+// so an announcement landing at 9am on the dot is already live when it runs.
+Schedule::call(function () {
+    Interest::where('provider', 'wells_comedy_lineup')
+        ->where('enabled', true)
+        ->each(fn (Interest $interest) => CheckComedyFestivalLineup::dispatch($interest));
+})->cron('5 9,13,17 * * *')->timezone('Europe/London');
+
         ->where('enabled', true)
         ->where('status', '!=', 'released')
         ->each(fn (Interest $interest) => CheckShowcaseCinemaOnSale::dispatch($interest));

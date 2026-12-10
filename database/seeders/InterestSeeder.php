@@ -27,6 +27,11 @@ class InterestSeeder extends Seeder
                 'provider_params' => ['url' => 'https://www.wellscomfest.com/whats-on-by-day', 'not_on_sale_text' => 'is now over'],
             ],
             [
+                'name' => 'Wells Comedy Festival 2027 line-up',
+                'provider' => 'wells_comedy_lineup',
+                'provider_params' => ['url' => 'https://www.wellscomfest.com/whats-on-by-day'],
+            ],
+            [
                 'name' => 'Avengers: Doomsday - Showcase Avonmeads',
                 'provider' => 'showcase_cinemas',
                 'provider_params' => ['movie_id' => '269068', 'theater_code' => 'X06JH'],
